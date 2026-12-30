@@ -13,14 +13,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Install & sync Capacitor
+      - name: Install and sync Capacitor
         run: |
           npm install
           npx cap add android
