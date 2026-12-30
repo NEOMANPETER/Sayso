@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5B4BD8">
+<title>Sayso</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#F4F3FF;--card:#fff;--ink:#1F1B3D;--mut:#5B5877;--soft:#EDE9FF;--line:#E4E0FA;--link:#5B4BD8;--s1:#E9E6FF;--s2:#FFE3DE;--s3:#DDF3EC;--s4:#FFF1CF;--st:#2B2750;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#14122A;--card:#1E1B3A;--ink:#F1EFFF;--mut:#B4AFD8;--soft:#2A2552;--line:#352F66;--link:#B7ADFF;--s1:#3A3270;--s2:#5A2F3A;--s3:#245044;--s4:#5A4A22;--st:#F1EFFF;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.app{max-width:430px;margin:0 auto}
+.screen{display:none;flex-direction:column;gap:16px;min-height:100vh;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top,0px)) 22px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,var(--soft),var(--bg) 60%)}
+.screen.on{display:flex}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.5px}
+.chip{background:var(--card);border-radius:20px;padding:8px 14px;font-weight:600;font-size:14px;color:var(--link)}
+h1{margin:0;font-size:30px;letter-spacing:-.5px}
+p{margin:0}.mut{color:var(--mut);font-size:15px}
+.seg{display:flex;background:var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1;height:40px;border:0;border-radius:11px;background:transparent;font-weight:500;font-size:15px;color:var(--mut)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600}
+.seg button:disabled{opacity:.5}
+.cats{display:flex;flex-direction:column;gap:10px}
+.cat{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-align:left;color:var(--ink);width:100%}
+.cat[aria-pressed="true"]{border:2px solid #5B4BD8}
+.cat i{width:14px;height:14px;border-radius:7px;flex:none}
+.cat b{display:block;font-size:16px}.cat span{font-size:13px;color:var(--mut)}
+.btn{border:0;border-radius:16px;height:54px;font-weight:600;font-size:17px;color:#fff;background:linear-gradient(135deg,#5B4BD8,#7C5CF0);width:100%}
+.btn:disabled{opacity:.5}
+.alt{height:48px;border:1.5px solid #5B4BD8;border-radius:16px;background:var(--card);font-weight:600;font-size:15px;color:var(--link);padding:0 18px}
+.link{height:44px;border:0;background:transparent;font-weight:600;font-size:15px;color:var(--link)}
+.bot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fld{display:flex;flex-direction:column;gap:8px}
+.in{height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink);width:100%}
+.ta{height:96px;padding:12px 14px;resize:none}
+.card{background:var(--card);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.list{display:flex;flex-direction:column;gap:10px}
+.note{background:var(--soft);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5;color:var(--link)}
+.center{text-align:center}
+.code{font-size:52px;font-weight:800;letter-spacing:8px;color:var(--link)}
+.h2{font-size:20px}
+.dot{width:10px;height:10px;border-radius:5px;background:#4FB89A;flex:none}
+.wheelbox{position:relative;width:300px;height:300px;margin:10px auto 0;max-width:100%}
+.wheelbox svg{display:block;width:100%;height:100%}
+#rot{transform-origin:150px 150px;transition:transform 4s cubic-bezier(.12,.7,.15,1)}
+.ptr{position:absolute;left:calc(50% - 16px);top:-14px;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:26px solid #5B4BD8;z-index:2}
+.big{width:120px;height:120px;border-radius:60px;background:linear-gradient(135deg,#5B4BD8,#7C5CF0);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:800;color:#fff;margin:6px auto 0}
+.task{background:var(--card);border-radius:24px;padding:22px;text-align:center;font-size:20px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:8px 2px 2px}
+.pl{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mut);flex:none;position:relative;max-width:64px}
+.pl span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:64px}
+.pa{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#2B2750;border:3px solid transparent;flex:none}
+.pl.cur .pa{border-color:#5B4BD8}.pl.cur{color:var(--ink);font-weight:600}
+.rx{position:absolute;top:-8px;right:-4px;background:var(--card);border-radius:12px;padding:2px 6px;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.rbar{display:flex;justify-content:center;gap:12px}
+.rbar button{width:56px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:22px}
+.rm{border:0;background:transparent;color:#E5604F;font-size:13px;font-weight:600;padding:8px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1F1B3D;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86%;text-align:center;z-index:9}
+#toast.on{opacity:1}
+.ov{position:fixed;inset:0;background:rgba(20,18,42,.6);display:none;align-items:center;justify-content:center;padding:24px;z-index:8}
+.ov.on{display:flex}
+.ov>div{background:var(--card);border-radius:22px;padding:24px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
+@media(prefers-reduced-motion:reduce){#rot{transition-duration:.5s}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="screen on" id="home">
+ <div class="row"><span class="brand"><svg width="32" height="32" viewBox="0 0 200 200" role="img" aria-label="Sayso logo"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BD8"/><stop offset="1" stop-color="#8B6CFF"/></linearGradient></defs><rect width="200" height="200" rx="46" fill="url(#gm)"/><path d="M126 74C118 52 68 50 68 82C68 114 132 100 132 134C132 168 74 164 62 140" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><circle cx="158" cy="44" r="13" fill="#FFD9D3"/><path d="M152 54L168 70L146 66Z" fill="#FFD9D3"/></svg>Sayso</span></div>
+ <div><h1>Choose your game</h1><p class="mut" style="margin-top:6px">Pick who you play with and the vibe.</p></div>
+ <div class="seg" role="group" aria-label="Game mode"><button id="m-online" data-a="mode" data-m="online" aria-pressed="true">Online</button><button id="m-pass" data-a="mode" data-m="pass" aria-pressed="false">Pass phone</button><button id="m-solo" data-a="mode" data-m="solo" aria-pressed="false">Solo</button></div>
+ <div class="fld" id="nm-online"><input class="in" id="myname" aria-label="Your name" placeholder="Your name" maxlength="16" autocomplete="nickname"></div>
+ <div class="fld" id="names" hidden><input class="in" aria-label="Player 1 name" placeholder="Player 1" maxlength="16"><input class="in" aria-label="Player 2 name" placeholder="Player 2" maxlength="16"><button class="link" data-a="addp">Add player</button></div>
+ <div class="cats" id="cats"></div>
+ <div class="bot"><button class="btn" id="go" data-a="create">Create room</button><button class="link" id="joinb" data-a="joinOpen">Join with a room code</button><button class="link" data-a="tasksOpen">Add your own tasks</button></div>
+</section>
+
+<section class="screen" id="lobby">
+ <div class="row"><button class="link" style="padding:0" data-a="leave">Leave</button><span class="chip" id="lcat"></span></div>
+ <div class="center"><p class="mut">Room code</p><div class="code" id="lcode"></div><div class="btnrow" style="margin-top:8px"><button class="alt" data-a="share">Share invite</button><button class="alt" data-a="copycode">Copy code</button></div></div>
+ <div class="list" id="lplayers"></div>
+ <p class="note" id="lnote"></p>
+ <div class="bot"><button class="link" data-a="tasksOpen">Add your own tasks</button><button class="btn" id="lstart" data-a="start">Start game</button></div>
+</section>
+
+<section class="screen" id="wheel">
+ <div class="row"><b class="h2" id="turn"></b><span class="chip"><span id="ptsW"></span> pts</span></div>
+ <div class="strip" id="strip-w" aria-label="Players"></div>
+ <div class="wheelbox"><div class="ptr"></div><svg id="w" viewBox="0 0 300 300" role="img" aria-label="Spin wheel with numbers 1 to 8"></svg></div>
+ <div class="seg" role="group" aria-label="Truth or Dare"><button id="t-Truth" data-a="type" data-v="Truth" aria-pressed="true">Truth</button><button id="t-Dare" data-a="type" data-v="Dare" aria-pressed="false">Dare</button></div>
+ <div class="card"><i class="dot"></i><span class="mut" style="font-size:14px" id="wst"></span></div>
+ <div class="bot"><button class="btn" id="spin" data-a="spin">Spin</button><div class="btnrow"><button class="link" data-a="topup">Add 20 test pts</button><button class="link" data-a="leave">Leave game</button></div></div>
+</section>
+
+<section class="screen" id="result">
+ <div class="row"><span class="chip" id="rtype"></span><span class="mut" style="font-size:14px" id="rturn"></span></div>
+ <div class="strip" id="strip-r" aria-label="Players"></div>
+ <div class="big" id="rnum"></div>
+ <div class="task" id="rtask"></div>
+ <div class="rbar" id="rbar"><button data-a="react" data-e="😂" aria-label="Laugh">😂</button><button data-a="react" data-e="👏" aria-label="Clap">👏</button><button data-a="react" data-e="😮" aria-label="Wow">😮</button></div>
+ <div class="note row"><span id="rjudge"></span><span id="rskips"></span></div>
+ <div class="bot">
+  <div class="bot" id="acts"><button class="btn" data-a="done">I did it</button><button class="alt" id="skipb" data-a="skip">Skip for 20 pts</button><p class="mut center" style="font-size:13px" id="split"></p></div>
+  <div class="bot" id="jp"><p class="mut center" id="jtxt"></p><button class="btn" data-a="verdict" data-v="1">Done</button><button class="alt" data-a="verdict" data-v="0">Not done</button></div>
+  <p class="mut center" id="rwait"></p>
+ </div>
+</section>
+
+</div>
+
+<div class="ov" id="gate"><div><b style="font-size:18px">Adults only</b><p class="mut">This category is for people aged 18 or older. Everyone in the game should be comfortable with it. Anyone can pass on any task, no questions asked.</p><button class="btn" data-a="gateYes">I am 18 or older</button><button class="link" data-a="gateNo">Cancel</button></div></div>
+<div class="ov" id="jsheet"><div><b style="font-size:18px">Join a room</b><input class="in" id="jcode" placeholder="Room code" maxlength="8" autocapitalize="characters" autocomplete="off" aria-label="Room code"><button class="btn" data-a="joinGo">Join</button><button class="link" data-a="joinClose">Cancel</button></div></div>
+<div class="ov" id="tsheet"><div><b style="font-size:18px">Add your own task</b><p class="mut" style="font-size:14px" id="tcat"></p><div class="seg" role="group" aria-label="Task type"><button id="tt-Truth" data-a="ttype" data-v="Truth" aria-pressed="true">Truth</button><button id="tt-Dare" data-a="ttype" data-v="Dare" aria-pressed="false">Dare</button></div><textarea class="in ta" id="ttext" maxlength="140" placeholder="Write the task" aria-label="Task text"></textarea><button class="btn" data-a="taskAdd">Add task</button><button class="link" data-a="tasksClose">Done</button></div></div>
+<div id="toast" role="status"></div>
+
+<script src="peerjs.min.js"></script>
+<script>
+(function(){
+"use strict";
+const TASKS={"Faith":{"Truth":["What prayer of yours was answered in a way you did not expect?","Which scripture or passage has carried you through a hard time?","Who first taught you about your faith?","What is your favorite memory of worship or gathering with your faith community?","What is one thing you are thankful for today?","What spiritual habit do you want to build?","When did you feel real peace in the middle of a storm?","Who lives out their faith best, and what do you admire about them?","What is hard for you to forgive, and what helps?","What song lifts your spirit the most?","What question about faith do you still wonder about?","What is the kindest thing you have done for a stranger?","How do you start or end your day spiritually?","What blessing do you often forget to count?","What does rest mean to you, and how do you make time for it?","What is your favorite story from your holy book?","When did you last apologize to someone, and how did it feel?","What would you give up to grow spiritually?","What dream have you placed in God's hands?","What has your faith taught you about patience?","When did you last feel deep gratitude, and for what?","What is a promise from your faith that you hold on to?","What does your community do that makes you feel at home?","How has your faith changed over the years?","What is the most meaningful act of kindness you have received?","What is a tradition from your faith that you love most?","When has your faith been tested, and what helped?","What is something you wish more people understood about your faith?","Who do you think of when you need strength?","What is your favorite place to pray or reflect?","What is the most generous thing you have seen someone do?","What hymn, chant or song makes you feel closest to God?","What lesson have you learned from a mistake?","What do you do when you feel far from God?","How do you try to show kindness at work or school?","What is one blessing you prayed for that you now have?","What advice from an elder has stayed with you?","What does honesty mean to you in daily life?","What are you hoping and praying for this year?","What small act of service could you do this week?"],"Dare":["Say a short prayer of thanks for the person on your left.","Share a story of God's goodness in 30 seconds.","Recite a verse or saying from memory.","Hum or sing a worship song and let the group join in.","Name three things you are thankful for in 15 seconds.","Send an encouraging message to someone who is not in the room.","Give each player a one-sentence blessing.","Write a two-line thank-you note to God and read it aloud.","Name one thing you will forgive this week.","Pray a one-sentence prayer for the whole group.","Share your favorite verse and what it means to you.","Act out a story from your holy book without speaking while the group guesses.","Compliment each person in the room on a quality you see in them.","Stand and thank the person who invited you.","Make up a short song of praise in 20 seconds.","Send a thank-you message to a parent, elder or mentor.","Name five people you will pray for this week.","Give a 20-second encouragement speech as if you were on a stage.","Share one lesson you learned from someone older than you.","Hold one minute of silence with the group, then say one word for how you feel.","Share a short prayer or blessing for someone's journey ahead.","Name a person who inspires your faith and tell why in 20 seconds.","Read or recite a verse or saying that encourages you.","Sing the first line of a song of praise.","Give a one-sentence thank-you to the host.","Write a short message of encouragement for someone and read it aloud.","Share one thing you are praying for, if you are comfortable.","Tell the group one way you can serve someone this week.","Take a slow deep breath with the group and say one word of gratitude.","Say a short blessing over the next snack or drink.","Pass a compliment around the circle, each person adding one.","Share a favorite proverb or saying and what it means.","Tell about a time someone showed you kindness.","Name three people you are grateful for and why.","Lead the group in a one-minute thankfulness round.","Mime a kind act and let the group guess it.","Say a short prayer for peace in your community.","Share one thing you learned from a challenge.","Tell the group your favorite hymn or song and why.","Encourage the person on your right with one kind sentence."]},"Family":{"Truth":["What is your favorite meal that someone in the family cooks?","What is the funniest thing you have seen a family member do?","What scared you as a child that now seems silly?","If you had any superpower for a day, what would it be and why?","What is the best trip you have ever taken?","What small thing always makes your day better?","Who do you call first when you have good news?","What is the worst haircut or outfit you have ever worn?","What was your favorite cartoon or show growing up?","What chore do you secretly enjoy?","What is the kindest thing someone did for you this year?","If you could live anywhere in the world, where would it be?","What skill would you love to learn from a grandparent?","What is the most embarrassing thing that happened to you at a party?","What is your earliest memory?","What was your best birthday ever?","What are you proud of that you rarely talk about?","Whose life would you swap for a day?","What family saying do you hear all the time?","What would you do with a whole day and no responsibilities?","What is your favorite family recipe?","What is the nicest thing a sibling or cousin has done for you?","What do you miss most about being a kid?","What is the funniest thing a relative has said to you?","What was your favorite game to play outside as a child?","Which relative tells the best stories?","What is something you learned from your parents that you still use?","What is the most delicious thing you have ever eaten at a family gathering?","What is your favorite holiday or festive-season memory?","If you could invite anyone, living or from the past, to dinner, who would it be?","What is the most useful advice you have ever received?","What was your favorite subject at school, and why?","What did you want to be when you grew up?","What is the silliest argument your family has ever had?","What is one thing you wish your family did more often together?","What was your first job or earliest way of earning money?","What is the best surprise you have ever received?","What is something you are afraid to try but want to?","What is your favorite smell that reminds you of home?","What is the best compliment you have ever been given?"],"Dare":["Whisper everything you say until your next turn.","Act like your favorite animal for 20 seconds.","Say a tongue twister three times fast.","Do your best catwalk to the door and back.","Hop on one foot while counting to 15.","Tell a joke in the voice of a news presenter.","Draw the player on your left in 30 seconds with your eyes closed.","Sing a song's chorus using only \"la la la\".","Give the player on your right a compliment like a movie trailer.","Be a robot waiter and serve someone a glass of water.","Stand like a statue for 20 seconds while others try to make you laugh.","Name five fruits, five countries and five colors in 20 seconds.","Dance like nobody is watching for 15 seconds.","Say the alphabet backwards as far as you can.","Mime an action and let the group guess it within 30 seconds.","Give everyone a high five and a compliment.","Walk across the room as if the floor is hot.","Tell a two-sentence story using three words the group picks.","Hold a funny face for 10 seconds.","Teach the group a short dance move or handshake.","Do your best impression of a rooster waking everyone up.","Balance a book on your head and walk across the room.","Speak like a game commentator until your next turn.","Pat your head and rub your tummy while singing a nursery rhyme.","Tell the group a riddle and let them guess.","Do 10 star jumps while counting out loud.","Give a thank-you speech as if you just won an award.","Act out cooking your favorite meal without speaking.","Make a paper hat in one minute and wear it for a round.","Pretend to be a tour guide for the room for 30 seconds.","Sing \"Happy Birthday\" in an opera voice.","Say your name backwards three times.","Move like a slow-motion superhero for 15 seconds.","Try to touch your nose with your tongue, then declare victory or defeat.","Describe your day using only movie titles.","Do a funny walk to the door and back.","Make up a short rhyme about the person across from you.","Pretend to be a weather presenter forecasting tomorrow's weather.","Play charades with an animal and let the group guess.","Tell a four-sentence story where each sentence starts with the next letter of the alphabet."]},"Couples":{"Truth":["What is your favorite memory of us?","What was your first impression of me?","What is one thing I do that always makes you smile?","When did you first know you liked me?","What is something you admire about me that I might not know?","Where would you love us to travel together?","What song reminds you of us?","What is a small thing I do that you appreciate more than I realize?","What is one dream you want us to chase together?","What was the funniest moment we have had together?","What do you love most about how we handle hard days?","What is one thing you want us to try this year?","What nickname of mine do you like best?","What is your favorite thing to do with me on a lazy day?","What is one thing you were nervous about when we first met?","How would you describe our love in three words?","What meal would you like us to cook together?","What is one thing you have always wanted to ask me?","What is the best advice you would give us for the future?","What are you most grateful for about our relationship?","What was the best date we have ever had?","What is one thing you want us to learn together?","What do you think is our funniest habit as a couple?","What is the sweetest thing I have said to you?","What was the first gift you gave me, and what did you hope I would feel?","What is a tradition you would like us to start?","What is your favorite photo of us?","What do you appreciate most when I support you?","What makes you feel most loved by me?","What is a place that feels like ours?","What is a goal you want us to reach in the next five years?","What is something I did that surprised you in a good way?","What would our perfect Sunday look like?","What is one thing you want to say to me but never find the time?","What is a memory of us that still makes you laugh?","What did you think of my family when you first met them?","How do you like to be comforted when you are upset?","What is one small gesture that makes your day?","Which movie couple reminds you of us?","What is your favorite way I say \"I love you\"?"],"Dare":["Give your partner a 30-second compliment.","Slow dance together for one song.","Act out how you first met.","Write a two-line poem about your partner and read it aloud.","Give your partner a one-minute hand massage.","Plan a surprise date out loud in 30 seconds.","Tell the story of your favorite photo of the two of you.","Say three things you love about your partner.","Draw each other's portrait in 30 seconds and compare.","Take turns finishing the sentence \"I love it when you...\".","Recreate a pose from a romantic movie scene.","Look into each other's eyes for 20 seconds without laughing.","Make up a short song about your partner.","Cook or order a favorite snack for your partner.","Send your partner a sweet message as if it is your first text.","Swap seats and talk like each other for 30 seconds.","Name five things you love about your partner's family.","Give your partner a new nickname and explain why.","Hold hands and each share one wish for the year ahead.","Plan your dream weekend together in 30 seconds.","Share a compliment about your partner's smile.","Plan a mini picnic or home date out loud.","Write a short love note on a napkin and hand it over.","Dance to a song that reminds you of your first date.","Whisper your favorite memory of us in your partner's ear.","Play a thumb war, and the loser gives a compliment.","Say thank you for three specific things your partner did this week.","Recreate your first selfie together.","Describe your partner as if introducing them to a stranger.","Hold hands and sync your breathing for 20 seconds.","Make up a handshake only the two of you know.","Take turns sharing one thing you hope for us this year.","Give a five-second hug, then a ten-second hug.","Draw a heart on your partner's hand with your finger.","Say a line from a love song or poem to your partner.","Guess your partner's favorite meal, color and song.","Pretend you are a radio host talking about your relationship.","Take a photo together with your silliest faces.","Plan a surprise for your partner this week and tell them only the time.","Tell your partner what you would write on a billboard about them."]},"Party":{"Truth":["What is the most embarrassing thing in your phone gallery?","What lie did you tell that got out of hand?","Who in this room would you trust with your biggest secret?","What is your guiltiest pleasure song?","What is the silliest thing you have ever cried over?","What is the worst gift you pretended to love?","What is the longest you have gone without a shower or a haircut?","Who was your first crush?","What is the most awkward thing that has happened to you on a date or outing?","What app do you spend too much time on?","What is the weirdest thing you have ever Googled?","What nickname did you hate as a kid?","What is the most spontaneous thing you have ever done?","Which person here has the best style, and why?","What is the biggest fib you have told to skip an event?","If you had to delete one app forever, which would it be?","What is the funniest text you have sent to the wrong person?","What is one thing you have never told this group?","What movie or show do you secretly love but never admit to?","What is the most daring thing you have done for a friend?","What is the funniest thing you have done when nobody was watching?","Which friend here would survive best in the wild?","What is your most used emoji, and why?","What is the strangest food you have ever eaten?","What is the longest you have stayed awake, and why?","What is your biggest pet peeve?","What was your best or worst haircut?","What is a talent nobody here knows you have?","Which of your habits annoys your friends most?","What was the last thing you laughed about until you cried?","What is the most unusual place you have fallen asleep?","If you were famous, what would you be famous for?","What song do you sing in the shower?","What is the worst advice you have followed?","Who here is the funniest, and what makes them funny?","What is the most expensive thing you have lost?","What was your most awkward school moment?","What would you do first if you won a huge lottery?","What is the silliest rule you have ever broken?","What is something you are surprisingly good at?"],"Dare":["Let the group write a caption for your next selfie.","Do your best impression of a celebrity until someone guesses who.","Speak only in questions for the next three turns.","Let the group pick a song and dance to it for 20 seconds.","Call a friend and sing happy birthday, even if it is not their birthday.","Show the last photo in your gallery and explain the story.","Do 15 squats while saying a tongue twister.","Give a dramatic reading of the last text you sent.","Talk in a funny accent until your next turn.","Pose like a model while the group takes photos.","Do a news report about something that happened today.","Let the group pick your profile picture for a day.","Act out a movie scene and let the group guess the movie.","Say the alphabet backwards without a mistake, or take a funny forfeit.","Do your best \"evil laugh\" for 10 seconds.","Swap an item of clothing, like a cap or jacket, with the player on your left.","Serenade the person across from you with a made-up song.","Walk like a fashion model across the room while everyone cheers.","Let someone give you a funny nickname that you must use for the rest of the game.","Say something nice about every person here in 30 seconds.","Do your best impression of someone in this room.","Mimic an animal until the group guesses it.","Take a selfie with the person on your left in a silly pose.","Tell a joke and keep a straight face.","Speak in slow motion for the next two turns.","Do a short stand-up comedy routine for 30 seconds.","Let the group choose a song and lip-sync it dramatically.","Rap about the last meal you ate for 20 seconds.","Name every person in this room and one thing you like about them in 30 seconds.","Do your best dance move from a decade the group picks.","Tell a story using only sounds and gestures.","Make a toast to the host in the style of a movie villain.","Do a reaction face for each emotion the group calls out.","Challenge someone to a staring contest and play it out.","Act as a talk-show host and interview the player across from you.","Balance an empty cup on your head and sit down and stand up once.","Pick a random object and sell it to the group like an ad.","Do a freestyle dance for 15 seconds with your eyes closed.","Say a sentence in an accent chosen by the group.","Teach the group a new handshake and perform it with someone."]},"18+ Flirty":{"Truth":["What is the boldest thing you have done to impress someone?","What is your worst dating story?","What is your biggest turn-off on a first date?","What is the most daring text you have ever sent?","Who in this room would you swap lives with for a day?","What is your wildest night-out story?","What is a secret you kept from an ex?","What is the flirtiest thing you have ever said?","What is the most romantic thing someone has done for you?","What is the worst pickup line you have heard?","Have you ever had a crush on a friend's sibling?","What is the most expensive thing you have bought to impress someone?","What is the longest you have gone without texting back, and why?","What is the biggest red flag you ignored?","What is your most embarrassing moment with a crush?","What is the most awkward thing a date has said to you?","What would your dating profile say if it were brutally honest?","What is the craziest thing you have done after a breakup?","What is one thing you would never do on a first date?","Who here would you most want as a wingman or wingwoman, and why?","What is the best compliment you have ever received from a date?","What is a first-date mistake you will never repeat?","What do you notice first in someone you meet?","What is the most romantic place you have ever been?","What is the funniest rejection you have experienced?","Who here would be the best at planning a date?","What is one thing you find attractive that others may not?","What is the most memorable love letter or message you have received?","What is your idea of a perfect first date?","What was your biggest dating app fail or win?","What is the most spontaneous romantic thing you have done?","Which celebrity couple do you think is goals?","What is a green flag you look for in someone?","What is the bravest thing you have done to ask someone out?","What is the most awkward goodbye you have had after a date?","What is one thing you would change about modern dating?","What is one question you would ask on a first date to know someone quickly?","What small gesture instantly impresses you?","What is the longest you have stayed friends with an ex, if ever?","Who here has the best chance of getting a date in five minutes, and how?"],"Dare":["Give your best pickup line to someone here.","Do a slow, dramatic runway walk across the room.","Whisper a dramatic love line to the player on your left.","Act out your worst date for 30 seconds.","Let someone pick your profile status for an hour.","Compliment everyone in the room in 30 seconds.","Do your most confident dance move.","Read the last flirty message you sent in your most dramatic voice, without naming anyone.","Write a cheesy love poem about the player across from you and read it aloud.","Let the group pick a song and give a \"slow dance\" performance with an imaginary partner.","Role-play a first meeting with the person on your right, using a movie-style script.","Take a selfie with your boldest \"I just woke up like this\" pose and show the group.","Describe your perfect date in 30 seconds as if pitching it to a TV show.","Rate everyone in the room's \"wingman potential\" from 1 to 10 and explain.","Give a dramatic reading of an old text from a friend (not a romantic one) as if it were a love letter.","Say \"I have a confession...\" and share something funny and harmless.","Act like a smooth-talking game show host and ask the group three flirty questions.","Let the group choose a bold outfit pose or dance that you must do for 15 seconds.","Give the group a dramatic toast with a glass of water.","Tell the story of your best date ever in 30 seconds, using only gestures.","Compliment someone here in the style of a poet.","Give your best smooth introduction to someone as if at a party.","Narrate your own dating profile in a movie-trailer voice.","Do a confident slow walk to the door and back.","Send a harmless \"thinking of you\" text to a friend and show the group.","Rank the group's best date ideas in 20 seconds.","Give a fake award speech as Best Wingman of the Year.","Do your best romantic movie entrance through the door.","Describe your type using only animal comparisons.","Act out a classic movie love scene with a cushion as your partner.","Create a one-line pickup line for each player.","Do a slow, dramatic sigh as if reading bad dating advice.","Give a dramatic toast to love and heartbreak with a glass of water.","Describe your dream date outfit and strike a pose in it.","Let the group give your love life a funny nickname.","Describe the funniest date you have been on in exactly 15 words.","Compose a short rhyming rejection letter for a fictional suitor.","Strike a fashion-runway pose for each judge in the room.","Tell the group a believable romantic story, then reveal it is made up.","Say one sincere compliment to each person, then bow."]},"18+ Spicy":{"Truth":["What do I do without realising it that you find most attractive?","Where do you love being kissed most?","What kind of touch relaxes you instantly?","What outfit of mine do you find hardest to resist?","What setting feels most romantic and exciting to you?","What is something new you would love to try together that you have never mentioned?","On a scale of 1 to 10, how adventurous are you feeling tonight?","What is your favorite memory of a night together?","What is the most daring place you have kissed someone?","What words from me make your heart race?","Would you rather be teased slowly or surprised suddenly?","What music sets the mood for you?","What is one preference or boundary you would like me to always remember?","What compliment from me affects you most?","When do you feel most confident and desirable?","What would your perfect slow night in look like?","What is the most flirtatious thing you have done in public?","What would you like more of in our evenings together?","What is a role-play idea you would find fun, as long as we both agree?","What is something I do that makes you feel completely wanted?"],"Dare":["Give your partner a slow one-minute shoulder massage.","Whisper in your partner's ear what you find most attractive about them.","Blindfold your partner, if they agree, and feed them a bite of something sweet.","Trace a shape on your partner's back and let them guess what it is.","Slow dance close together for one song.","Describe your partner's best feature in your most seductive voice.","Give your partner a kiss on the neck or wherever they choose.","Do a playful slow shimmy for your partner, fully dressed.","Gently trace something cool, like a cold spoon, along your partner's hand, with their consent.","Act out meeting your partner for the first time at a bar, as flirty strangers.","Let your partner choose a flirty nickname for you for the rest of the game.","Write a two-line steamy note for your partner and read it aloud.","Give your partner five kisses in five places they choose.","Describe a date night that ends at home, in 30 seconds.","Take turns whispering one thing you want more of tonight.","Lead your blindfolded partner by the hand around the room, safely.","Give a one-minute hand or foot massage, and ask what pressure they like.","Finish the sentence \"Tonight I want...\" out loud.","Agree on a safe word that pauses everything, then say it once to practice.","Hold eye contact for 30 seconds, then tell your partner what you were thinking."]}};
+const CATS=[["Faith","Clean, scripture and testimony based","#4FB89A"],["Family","Light and fun for all ages","#F2B544"],["Couples","Romantic and playful, for two","#E8749A"],["Party","Playful dares for friends","#7C5CF0"],["18+ Flirty","Adults only. Flirty and bold","#F0705F"],["18+ Spicy","Adults only. For consenting couples and lovers. Free pass on every task","#C2185B"]];
+const $=s=>document.querySelector(s),$$=s=>Array.prototype.slice.call(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const PO={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"}]}};
+const PC=["#DCD6FA","#FFD9D3","#CFEFE5","#FFF1CF","#D6E8FF","#FFE0F0"];
+const hue=n=>PC[Array.from(n).reduce((a,c)=>a+c.charCodeAt(0),0)%PC.length];
+const pav=n=>`<span class="pa" style="background:${hue(n)}">${esc((n[0]||"?").toUpperCase())}</span>`;
+const gated=c=>c.indexOf("18+")===0, spicy=c=>c==="18+ Spicy";
+const ui={mode:"online",cat:"Party",tt:"Truth"};
+let G=null,U={},rot=0,lastSp=null,curScreen="home",gateCb=null,gateNo=null;
+const net={on:false,host:false,peer:null,conns:{},hc:null,id:null,code:""};
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2800)}
+function show(id){$$(".screen").forEach(e=>e.classList.toggle("on",e.id===id));if(curScreen!==id){window.scrollTo(0,0);curScreen=id}}
+const myName=()=>{const v=($("#myname").value||"").trim().slice(0,16)||"Player";ls.set("sayso_name",v);return v};
+const adultOK=()=>ls.get("sayso_adult",false);
+
+/* ---------- game engine (runs on the host, or locally) ---------- */
+const n=()=>G.P.length;
+const mkP=(nm,id)=>({id:id||null,n:nm,sk:3,pts:100});
+const newG=(cat,mode)=>({ph:"lobby",cat,mode,P:[],t:0,ty:"Truth",st:"spin",sp:null,j:-1,rx:{},custom:[],lock:false});
+const savedCustom=cat=>ls.get("sayso_custom_"+cat,[]);
+function pool(ty){return TASKS[G.cat][ty].concat(G.custom.filter(c=>c.ty===ty).map(c=>c.tx))}
+function draw(ty){const key=G.cat+"|"+ty,p=pool(ty),u=U[key]||(U[key]=[]);if(u.length>=p.length)u.length=0;let i;do{i=Math.floor(Math.random()*p.length)}while(u.indexOf(i)>=0);u.push(i);return p[i]}
+const can=(who,idx)=>who<0||who===idx;
+function nextTurn(){G.t=(G.t+1)%n();G.st="spin";G.sp=null;G.j=-1}
+function act(who,a){
+ const g=G;if(!g||g.ph!=="play"&&a.k!=="addtask")return"";
+ const p=g.P[g.t];
+ switch(a.k){
+ case"type":if(g.st==="spin"&&can(who,g.t)&&(a.v==="Truth"||a.v==="Dare"))g.ty=a.v;return"";
+ case"spin":if(g.st==="spin"&&can(who,g.t)){const k=Math.floor(Math.random()*8);g.sp={id:Math.random().toString(36).slice(2),k,tx:draw(g.ty)};g.st="anim";const id=g.sp.id;setTimeout(()=>{if(G===g&&g.sp&&g.sp.id===id&&g.st==="anim"){g.st="task";g.j=n()>1?(g.t+1)%n():-1;push()}},4300)}return"";
+ case"done":if(g.st==="task"&&can(who,g.t)){if(n()===1){p.pts+=10;nextTurn()}else g.st="judge"}return"";
+ case"verdict":if(g.st==="judge"&&can(who,g.j)){if(a.v)p.pts+=10;nextTurn()}return"";
+ case"skip":if(g.st==="task"&&can(who,g.t)){
+   if(!spicy(g.cat)){if(p.sk<1)return"No skips left this game";if(p.pts<20)return"Not enough points";p.pts-=20;p.sk--;
+     if(n()===2)g.P[g.j].pts+=20;else if(n()>2)g.P[g.j].pts+=10}
+   nextTurn()}return"";
+ case"react":{const who2=who>=0?g.P[who]:p;if(who2&&["😂","👏","😮"].indexOf(a.e)>=0){const nm=who2.n;g.rx[nm]=a.e;setTimeout(()=>{if(G===g){delete g.rx[nm];push()}},2500)}return""}
+ case"addtask":{const tx=String(a.tx||"").trim().slice(0,140);if(tx.length<3)return"That task is too short";g.custom.push({ty:a.ty==="Dare"?"Dare":"Truth",tx});return""}
+ case"topup":{const q=who>=0?g.P[who]:p;if(q)q.pts+=20;return""}
+ }
+ return"";
+}
+function removeP(i){const wasCur=i===G.t,wasJ=i===G.j;G.P.splice(i,1);
+ if(G.ph==="play"){if(i<G.t)G.t--;if(G.t>=n())G.t=0;if(wasCur||wasJ){G.st="spin";G.sp=null;G.j=-1}else if(G.j>i)G.j--;
+  if(G.mode==="online"&&n()<2)G.ph="end"}}
+
+/* ---------- networking (host-authoritative, peer to peer) ---------- */
+const meIdx=()=>net.on&&G?G.P.findIndex(p=>p.id===net.id):-1;
+const canAct=i=>!net.on||meIdx()===i;
+function push(){if(net.on&&net.host){Object.keys(net.conns).forEach(k=>{try{net.conns[k].send({t:"s",g:G})}catch(e){}})}render()}
+function doAct(a){if(net.on&&!net.host){try{net.hc.send({t:"a",a})}catch(e){toast("Not connected")}return}
+ const err=act(meIdx(),a);if(err)toast(err);push()}
+const genCode=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+function uniq(nm){let x=nm,k=2;while(G.P.some(p=>p.n===x))x=nm+" "+k++;return x}
+function hostRoom(tries){tries=tries||0;
+ if(typeof Peer==="undefined"){toast("Network library missing");return}
+ net.on=true;net.host=true;net.conns={};net.code=genCode();
+ const p=new Peer("sayso-"+net.code,PO);net.peer=p;
+ p.on("open",id=>{net.id=id;G=newG(ui.cat,"online");G.custom=savedCustom(ui.cat);G.P.push(mkP(myName(),id));U={};render()});
+ p.on("connection",c=>{
+  c.on("open",()=>{if(G)c.send({t:"welcome",cat:G.cat,lock:G.lock,full:n()>=8})});
+  c.on("data",d=>hostMsg(c,d));c.on("close",()=>drop(c.peer));c.on("error",()=>drop(c.peer))});
+ p.on("error",e=>{if(e.type==="unavailable-id"&&tries<4){try{p.destroy()}catch(x){}hostRoom(tries+1)}else{toast("Connection problem: "+e.type);if(!G)resetNet()}});
+ p.on("disconnected",()=>{try{p.reconnect()}catch(e){}})}
+function hostMsg(c,d){if(!G||!d)return;
+ if(d.t==="join"){if(G.lock||n()>=8){c.send({t:"deny",m:G.lock?"That game has already started":"The room is full"});return}
+  if(!G.P.some(p=>p.id===c.peer))G.P.push(mkP(uniq(String(d.n||"Player").slice(0,16)),c.peer));
+  net.conns[c.peer]=c;push();return}
+ const i=G.P.findIndex(p=>p.id===c.peer);if(i<0)return;
+ if(d.t==="a"&&d.a){const err=act(i,d.a);if(err)c.send({t:"err",m:err});push()}
+ if(d.t==="bye")drop(c.peer)}
+function drop(id){if(!G)return;delete net.conns[id];const i=G.P.findIndex(p=>p.id===id);if(i<0)return;removeP(i);push()}
+function kick(i){const c=net.conns[G.P[i].id];if(c){try{c.send({t:"kick"})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300)}removeP(i);push()}
+function joinRoom(code){
+ code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(code.length<4){toast("Enter the room code");return}
+ if(typeof Peer==="undefined"){toast("Network library missing");return}
+ const nm=myName();net.on=true;net.host=false;net.code=code;toast("Connecting…");
+ const p=new Peer(undefined,PO);net.peer=p;
+ p.on("open",id=>{net.id=id;const c=p.connect("sayso-"+code,{reliable:true});net.hc=c;
+  c.on("data",d=>guestMsg(d,nm));
+  c.on("close",()=>{if(net.on&&!net.host){toast("Disconnected from the room");leaveAll(true)}});
+  setTimeout(()=>{if(!G&&net.hc===c){toast("Could not reach that room. Check the code and your connection");leaveAll(true)}},12000)});
+ p.on("error",e=>{toast(e.type==="peer-unavailable"?"Room not found":"Connection problem: "+e.type);leaveAll(true)})}
+function guestMsg(d,nm){if(!d)return;
+ if(d.t==="welcome"){const sendJoin=()=>{try{net.hc.send({t:"join",n:nm})}catch(e){}};
+  if(d.lock){toast("That game has already started");leaveAll(true);return}
+  if(gated(d.cat)&&!adultOK())gate(sendJoin,()=>leaveAll(true));else sendJoin();return}
+ if(d.t==="deny"){toast(d.m);leaveAll(true);return}
+ if(d.t==="s"){G=d.g;render();return}
+ if(d.t==="err"){toast(d.m);return}
+ if(d.t==="kick"){toast("You were removed from the room");leaveAll(true);return}
+ if(d.t==="end"){toast("The host ended the game");leaveAll(true)}}
+function resetNet(){net.on=false;net.host=false;net.conns={};net.hc=null;G=null;lastSp=null}
+function leaveAll(quiet){
+ try{if(net.hc&&!net.host)net.hc.send({t:"bye"})}catch(e){}
+ try{if(net.host&&G)Object.keys(net.conns).forEach(k=>{try{net.conns[k].send({t:"end"})}catch(e){}})}catch(e){}
+ const p=net.peer;setTimeout(()=>{try{p&&p.destroy()}catch(e){}},400);
+ net.peer=null;resetNet();show("home")}
+
+/* ---------- screens ---------- */
+function drawStrips(){const c=G.P[G.t];
+ const h=G.P.map(p=>`<div class="pl${p===c?" cur":""}">${pav(p.n)}${G.rx[p.n]?`<span class="rx">${G.rx[p.n]}</span>`:""}<span>${esc(p.n)}</span></div>`).join("")+(G.mode==="online"&&G.lock?'<span class="chip" style="align-self:center;flex:none;font-size:12px">Room locked</span>':"");
+ $("#strip-w").innerHTML=h;$("#strip-r").innerHTML=h}
+function render(){if(!G)return;
+ if(G.ph==="end"){toast("Game ended: not enough players");leaveAll(true);return}
+ if(G.ph==="lobby"){drawLobby();show("lobby");return}
+ drawStrips();
+ const c=G.P[G.t],local=!net.on,mine=local||meIdx()===G.t,m=meIdx(),me=local?c:G.P[m]||c;
+ $("#ptsW").textContent=me.pts;
+ if(G.st==="spin"||G.st==="anim"){
+  $("#turn").textContent=local?c.n+"\u2019s turn":(mine?"Your turn":c.n+"\u2019s turn");
+  ["Truth","Dare"].forEach(x=>{const b=$("#t-"+x);b.setAttribute("aria-pressed",x===G.ty);b.disabled=!(mine&&G.st==="spin")});
+  const sp=$("#spin");sp.disabled=!(mine&&G.st==="spin");sp.textContent=G.st==="anim"?"Spinning\u2026":(mine?"Spin":"Waiting for "+c.n);
+  $("#wst").textContent=G.st==="anim"?"Everyone sees the same spin":(mine?"Choose Truth or Dare, then spin":c.n+" is choosing");
+  if(G.st==="anim"&&G.sp&&G.sp.id!==lastSp){lastSp=G.sp.id;spinTo(G.sp.k)}
+  show("wheel");return}
+ const j=G.j>=0?G.P[G.j]:null,solo=n()===1;
+ $("#rtype").textContent=G.ty;$("#rnum").textContent=G.sp.k+1;$("#rtask").textContent=G.sp.tx;$("#rturn").textContent=c.n+"\u2019s turn";
+ $("#rjudge").textContent=solo?"No judge in solo":"Judge: "+(j?j.n:"");
+ $("#rskips").textContent=spicy(G.cat)?"Free pass":"Skips left: "+c.sk;
+ $("#rbar").hidden=!net.on;
+ const sk=$("#skipb");sk.textContent=spicy(G.cat)?"Pass (free)":"Skip for 20 pts";
+ $("#split").textContent=spicy(G.cat)?"No points needed. Nobody has to do anything they are not comfortable with":solo?"Solo skips are fully spent":n()===2?"All 20 pts go to "+(j?j.n:""):"Half goes to "+(j?j.n:"")+", half is spent";
+ const showActs=G.st==="task"&&mine,showJ=G.st==="judge"&&(local||meIdx()===G.j);
+ $("#acts").hidden=!showActs;$("#jp").hidden=!showJ;
+ if(showJ)$("#jtxt").textContent=local?"Ask "+(j?j.n:"")+" to decide":c.n+" says they did it";
+ $("#rwait").hidden=showActs||showJ;
+ $("#rwait").textContent=G.st==="task"?"Waiting for "+c.n+" to finish":"Waiting for "+(j?j.n:"the judge")+" to decide";
+ show("result")}
+function drawLobby(){const host=net.host;
+ $("#lcat").textContent=G.cat;$("#lcode").textContent=net.code;
+ $("#lplayers").innerHTML=G.P.map((p,i)=>`<div class="card">${pav(p.n)}<b style="flex:1">${esc(p.n)}${p.id===net.id?" (you)":""}</b>${i===0?'<span class="mut" style="font-size:13px">Host</span>':`<span style="font-size:13px;color:#1F7A62;font-weight:600">Ready</span>${host?`<button class="rm" data-a="rm" data-i="${i}" aria-label="Remove ${esc(p.n)}">Remove</button>`:""}`}</div>`).join("");
+ $("#lstart").hidden=!host;$("#lstart").disabled=n()<2;
+ $("#lnote").textContent=host?(n()<2?"Waiting for friends to join. Share the code or invite link.":"3 skips per player. A skip costs 20 pts. The room locks when you start."):"Waiting for the host to start the game.";
+ if(gated(G.cat))$("#lnote").textContent+=" Adults only room.";}
+function buildWheel(){const pt=(a,r)=>[150+r*Math.sin(a*Math.PI/180),150-r*Math.cos(a*Math.PI/180)];let h='<g id="rot">';
+ for(let i=0;i<8;i++){const A=pt(i*45,140),B=pt(i*45+45,140),T=pt(i*45+22.5,95);
+  h+=`<path d="M150 150L${A[0]} ${A[1]}A140 140 0 0 1 ${B[0]} ${B[1]}Z" fill="var(--s${i%4+1})"/><text x="${T[0]}" y="${T[1]}" transform="rotate(${i*45+22.5} ${T[0]} ${T[1]})" font-size="22" font-weight="700" fill="var(--st)" text-anchor="middle" dominant-baseline="central">${i+1}</text>`}
+ h+='</g><circle cx="150" cy="150" r="140" fill="none" stroke="var(--card)" stroke-width="6"/><circle cx="150" cy="150" r="28" fill="#5B4BD8" stroke="var(--card)" stroke-width="5"/>';$("#w").innerHTML=h}
+function spinTo(k){const tgt=(360-(k*45+22.5))%360,base=rot%360;rot+=360*5+((tgt-base)+360)%360;$("#rot").style.transform=`rotate(${rot}deg)`}
+function drawCats(){$("#cats").innerHTML=CATS.map(c=>`<button class="cat" data-a="cat" data-c="${c[0]}" aria-pressed="${c[0]===ui.cat}"><i style="background:${c[2]}"></i><span><b>${c[0]}</b><span>${c[1]}</span></span></button>`).join("")}
+function setMode(m){ui.mode=m;["online","pass","solo"].forEach(x=>$("#m-"+x).setAttribute("aria-pressed",x===m));
+ $("#nm-online").hidden=m==="pass";$("#names").hidden=m!=="pass";$("#joinb").hidden=m!=="online";
+ $("#go").textContent=m==="online"?"Create room":m==="pass"?"Start game":"Start solo game"}
+function gate(yes,no){gateCb=yes;gateNo=no||null;$("#gate").classList.add("on")}
+function startLocal(){
+ let names=ui.mode==="solo"?[myName()]:$$("#names input").map((e,i)=>e.value.trim().slice(0,16)||"Player "+(i+1));
+ names=names.map((x,i,a)=>a.indexOf(x)<i?x+" "+(i+1):x);
+ net.on=false;G=newG(ui.cat,ui.mode);G.custom=savedCustom(ui.cat);names.forEach(x=>G.P.push(mkP(x)));G.ph="play";G.lock=true;U={};lastSp=null;render()}
+function openTasks(){const cat=G?G.cat:ui.cat;$("#tcat").textContent="Category: "+cat+(G&&net.on?" (added for everyone in the room)":"");$("#ttext").value="";$("#tsheet").classList.add("on")}
+
+/* ---------- clicks ---------- */
+const H={
+ mode:d=>setMode(d.m),
+ cat:d=>{ui.cat=d.c;drawCats()},
+ addp:()=>{const w=$("#names"),k=w.querySelectorAll("input").length;if(k>=8){toast("Maximum 8 players");return}const i=document.createElement("input");i.className="in";i.placeholder="Player "+(k+1);i.maxLength=16;i.setAttribute("aria-label","Player "+(k+1)+" name");w.insertBefore(i,w.querySelector("button"))},
+ create:()=>{const go=()=>ui.mode==="online"?hostRoom():startLocal();if(gated(ui.cat)&&!adultOK())gate(go);else go()},
+ joinOpen:()=>{$("#jsheet").classList.add("on");$("#jcode").focus()},
+ joinClose:()=>$("#jsheet").classList.remove("on"),
+ joinGo:()=>{const c=$("#jcode").value;$("#jsheet").classList.remove("on");joinRoom(c)},
+ start:()=>{if(net.host&&n()>=2){G.ph="play";G.lock=true;G.t=0;G.st="spin";push()}},
+ rm:d=>kick(+d.i),
+ share:async()=>{const u=location.origin+location.pathname+"?room="+net.code;try{if(navigator.share){await navigator.share({title:"Sayso",text:"Join my Sayso game. Room code "+net.code,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(u);toast("Invite link copied")}catch(e){toast(u)}},
+ copycode:async()=>{try{await navigator.clipboard.writeText(net.code);toast("Code copied")}catch(e){toast(net.code)}},
+ leave:()=>leaveAll(true),
+ type:d=>doAct({k:"type",v:d.v}),
+ spin:()=>doAct({k:"spin"}),
+ done:()=>doAct({k:"done"}),
+ skip:()=>doAct({k:"skip"}),
+ verdict:d=>doAct({k:"verdict",v:d.v==="1"}),
+ react:d=>doAct({k:"react",e:d.e}),
+ topup:()=>doAct({k:"topup"}),
+ gateYes:()=>{ls.set("sayso_adult",true);$("#gate").classList.remove("on");const f=gateCb;gateCb=null;gateNo=null;f&&f()},
+ gateNo:()=>{$("#gate").classList.remove("on");const f=gateNo;gateCb=null;gateNo=null;f&&f()},
+ tasksOpen:openTasks,
+ tasksClose:()=>$("#tsheet").classList.remove("on"),
+ ttype:d=>{ui.tt=d.v;["Truth","Dare"].forEach(x=>$("#tt-"+x).setAttribute("aria-pressed",x===d.v))},
+ taskAdd:()=>{const tx=$("#ttext").value.trim();if(tx.length<3){toast("Write a longer task");return}
+  if(G){if(G.ph==="play"||G.ph==="lobby"){doAct({k:"addtask",ty:ui.tt,tx})}}
+  const cat=G?G.cat:ui.cat;if(!G||!net.on||net.host){const a=savedCustom(cat);a.push({ty:ui.tt,tx:tx.slice(0,140)});ls.set("sayso_custom_"+cat,a)}
+  $("#ttext").value="";toast("Task added")}
+};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset)});
+$("#jcode").addEventListener("keydown",e=>{if(e.key==="Enter")H.joinGo()});
+
+/* ---------- start ---------- */
+buildWheel();drawCats();setMode("online");
+$("#myname").value=ls.get("sayso_name","");
+const q=new URLSearchParams(location.search).get("room");
+if(q){H.joinOpen();$("#jcode").value=q.toUpperCase()}
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if(window.__TEST)window.__sayso={act,doAct,hostRoom,joinRoom,render,H,ui,get G(){return G},net,setMode,startLocal,leaveAll,pool,TASKS};
+})();
+</script>
+</body>
+</html>
